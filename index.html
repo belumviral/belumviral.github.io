@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belum Viral · Temuan UMKM</title>
+<meta name="description" content="Daftar link Temuan UMKM Belum Viral: barang dapur & rumah buatan pengrajin lokal.">
+<style>
+  :root { --bg:#F6EFE4; --kartu:#fff; --teks:#3B2A1E; --aksen:#C8553D; --lembut:#8A7560; --garis:#E4D6C3; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--teks); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 28px 18px 48px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: -.3px; }
+  h1 span { color: var(--aksen); }
+  .sub { color: var(--lembut); margin: 6px 0 18px; font-size: 15px; line-height: 1.4; }
+  .cari { width:100%; padding:12px 14px; border-radius:12px; border:2px solid var(--garis); font-size:16px; background:#fff; color:var(--teks); }
+  .cari:focus { outline:none; border-color: var(--aksen); }
+  ul { list-style:none; padding:0; margin:18px 0 0; display:grid; gap:12px; }
+  li { background:var(--kartu); border-radius:16px; padding:14px 16px; box-shadow: 0 6px 18px rgba(59,42,30,.08); display:flex; gap:14px; align-items:center; }
+  .no { flex:none; width:54px; height:54px; border-radius:14px; background:var(--aksen); color:#fff; font-weight:900; font-size:20px; display:flex; align-items:center; justify-content:center; }
+  .isi { flex:1; min-width:0; }
+  .nama { font-weight:800; font-size:16px; line-height:1.25; }
+  .ket { color:var(--lembut); font-size:13.5px; margin-top:3px; }
+  a.buka { flex:none; text-decoration:none; background:var(--teks); color:#fff; font-weight:800; font-size:14px; padding:10px 14px; border-radius:10px; }
+  .kosong { color:var(--lembut); text-align:center; margin-top:24px; display:none; }
+  footer { color:var(--lembut); font-size:12.5px; line-height:1.5; margin-top:26px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Belum Viral <span>·</span> Temuan UMKM</h1>
+  <p class="sub">Barang dapur &amp; rumah buatan pengrajin lokal. Cari nomor yang kamu lihat di video atau postingan.</p>
+  <input class="cari" id="cari" type="search" inputmode="search" placeholder="Cari nomor atau nama, mis. 3 atau keset" aria-label="Cari temuan">
+  <ul id="daftar"></ul>
+  <p class="kosong" id="kosong">Belum ketemu. Coba nomor lain.</p>
+  <footer>Link afiliasi Shopee: harga sama buat kamu, saya dapat komisi kecil. Cek harga &amp; stok terbaru di halaman produk.<br>@belumviral.id</footer>
+</main>
+<script>
+(async () => {
+  const daftar = document.getElementById('daftar'), cari = document.getElementById('cari'), kosong = document.getElementById('kosong');
+  let data = [];
+  try { data = await (await fetch('temuan.json', {cache: 'no-store'})).json(); } catch (e) { data = []; }
+  const sekarang = Date.now();
+  data = data.filter(d => Date.parse(d.mulai) <= sekarang).sort((a, b) => b.no - a.no);
+  const tampil = (q) => {
+    q = (q || '').toLowerCase().replace('#', '').trim();
+    const hasil = data.filter(d => !q || String(d.no) === q || (d.nama + ' ' + d.kota).toLowerCase().includes(q));
+    daftar.innerHTML = '';
+    hasil.forEach(d => {
+      const li = document.createElement('li');
+      li.innerHTML = `<div class="no">#${d.no}</div><div class="isi"><div class="nama"></div><div class="ket"></div></div><a class="buka" rel="nofollow sponsored" target="_blank">Buka</a>`;
+      li.querySelector('.nama').textContent = d.nama;
+      li.querySelector('.ket').textContent = `${d.kota} · ${d.harga}`;
+      li.querySelector('a').href = d.link;
+      daftar.appendChild(li);
+    });
+    kosong.style.display = hasil.length ? 'none' : 'block';
+  };
+  const awal = new URLSearchParams(location.search).get('no') || location.hash.replace('#', '');
+  cari.value = awal || '';
+  tampil(cari.value);
+  cari.addEventListener('input', () => tampil(cari.value));
+})();
+</script>
+</body>
+</html>
